@@ -1,0 +1,95 @@
+<!doctype html><meta charset="utf-8"><title>MiniJuego: Diseña tu Postre</title>
+<style>
+body{
+  font-family:Arial;
+  text-align:center;
+  padding:12px;
+  background: linear-gradient(135deg,#ffe6f0,#e6f7ff);
+}
+h2{color:#c71585;}
+button{
+  margin:6px;
+  padding:10px 14px;
+  border-radius:8px;
+  border:none;
+  background:#ffb6c1;
+  cursor:pointer;
+  font-weight:bold;
+}
+button:hover{background:#ff80ab;}
+#toppings{margin:12px;}
+#result{margin-top:14px;font-weight:700;}
+.topping-btn img{width:50px;height:50px;display:block;margin:auto;}
+#postre-img{margin-top:14px;}
+#postre-img img{width:120px;}
+</style>
+
+<h2>🍨 Diseña tu postre 🍨</h2>
+<p>Elige hasta 3 toppings y haz tu postre. Al final verás cómo quedó y obtendrás un código de descuento.</p>
+
+<div id="toppings">
+<button class="topping-btn" data-name="chocolate" data-img="https://img.icons8.com/emoji/96/chocolate-bar.png"><img src="https://img.icons8.com/emoji/96/chocolate-bar.png"><br>Chocolate</button>
+<button class="topping-btn" data-name="fresas" data-img="https://img.icons8.com/emoji/96/strawberry.png"><img src="https://img.icons8.com/emoji/96/strawberry.png"><br>Fresas</button>
+<button class="topping-btn" data-name="galleta" data-img="https://img.icons8.com/emoji/96/cookie.png"><img src="https://img.icons8.com/emoji/96/cookie.png"><br>Galleta</button>
+<button class="topping-btn" data-name="caramelo" data-img="https://img.icons8.com/emoji/96/candy.png"><img src="https://img.icons8.com/emoji/96/candy.png"><br>Caramelo</button>
+<button class="topping-btn" data-name="sprinkles" data-img="https://img.icons8.com/emoji/96/confetti-ball.png"><img src="https://img.icons8.com/emoji/96/confetti-ball.png"><br>Sprinkles</button>
+<button class="topping-btn" data-name="vainilla" data-img="https://img.icons8.com/emoji/96/vanilla-ice-cream.png"><img src="https://img.icons8.com/emoji/96/vanilla-ice-cream.png"><br>Vainilla</button>
+</div>
+
+<div>
+<button id="clear">Limpiar</button>
+<button id="create">Crear mi postre</button>
+</div>
+
+<p id="chosen">Toppings elegidos: <span id="list">—</span></p>
+<div id="result"></div>
+<div id="postre-img"></div>
+
+<script>
+const max=3;
+let chosen=[];
+let chosenImgs=[];
+const listEl=document.getElementById('list'),
+      result=document.getElementById('result'),
+      postreImg=document.getElementById('postre-img');
+
+document.getElementById('toppings').addEventListener('click',e=>{
+ if(e.target.closest('button')){
+   const btn = e.target.closest('button');
+   const name=btn.dataset.name, img=btn.dataset.img;
+   if(chosen.includes(name)){
+     chosen=chosen.filter(x=>x!==name);
+     chosenImgs=chosenImgs.filter(x=>x!==img);
+     btn.style.opacity=1;
+   }else if(chosen.length<max){
+     chosen.push(name);
+     chosenImgs.push(img);
+     btn.style.opacity=0.6;
+   }
+   listEl.textContent= chosen.length? chosen.join(', '): '—';
+ }
+});
+
+document.getElementById('clear').onclick=()=>{
+ chosen=[]; chosenImgs=[];
+ listEl.textContent='—'; result.textContent=''; postreImg.innerHTML='';
+ Array.from(document.querySelectorAll('#toppings button')).forEach(b=>b.style.opacity=1);
+}
+
+document.getElementById('create').onclick=()=>{
+ if(chosen.length===0){ alert('Elige al menos 1 topping'); return; }
+ const base = chosen.join('-');
+ function hash(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31 + s.charCodeAt(i))|0; return Math.abs(h); }
+ const h = hash(base);
+ const tier = h % 3;
+ const codes = ['POSTRE10','POSTRE15','POSTRE20'];
+ const discounts = ['10%','15%','20%'];
+ const code = codes[tier] + '-' + (h%1000);
+ result.innerHTML = `¡Listo!<br>Tu postre: <strong>${chosen.join(', ')}</strong><br>Descuento: <strong>${discounts[tier]}</strong><br>Código: <code>${code}</code>`;
+ // Mostrar imagen combinando los toppings seleccionados
+ let html = '<h3>Así se ve tu postre 🍨</h3><div>';
+ chosenImgs.forEach(img=>{ html += `<img src="${img}">`; });
+ html += '</div>';
+ postreImg.innerHTML = html;
+}
+</script>
